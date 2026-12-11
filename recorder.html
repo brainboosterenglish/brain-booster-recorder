@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#142b55">
+<title>Brain Booster | Voice Recorder</title>
+<style>
+:root{--navy:#142b55;--blue:#2865bd;--purple:#7045b8;--gold:#f2bd45;--green:#16845b;--red:#bd3540;--ink:#202938;--muted:#687386;--line:#e1e7f0}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#f1f5fc,#fff8ee 55%,#f3efff);font-family:Arial,Helvetica,sans-serif;color:var(--ink);min-height:100vh;padding:16px}
+.wrap{max-width:680px;margin:0 auto}
+header{background:linear-gradient(110deg,#102044,#245ba7 60%,#6743a5);border-bottom:4px solid var(--gold);color:#fff;border-radius:18px;padding:18px;display:flex;align-items:center;gap:14px;box-shadow:0 8px 24px #142b5520}
+.logo{width:60px;height:60px;border-radius:12px;background:#fff;display:grid;place-items:center;color:#bd2029;font-size:32px}
+h1{font-size:clamp(21px,5vw,29px);margin:0 0 4px}
+header p{margin:0;color:#e7edfa;font-size:13px}
+.card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:18px;margin-top:14px;box-shadow:0 7px 22px #142b550d}
+.kicker{font-size:12px;font-weight:800;letter-spacing:1px;color:#6c50a2;text-transform:uppercase}
+h2{font-size:21px;margin:6px 0 14px;color:var(--navy)}
+label{display:block;font-size:13px;font-weight:750;margin:13px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d7dfeb;border-radius:10px;background:#fff;font:inherit;font-size:15px;color:var(--ink)}
+textarea{min-height:72px;resize:vertical}
+.reading-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.reading-meta .full{grid-column:1/-1}
+.record-area{background:linear-gradient(145deg,#f0f5ff,#f7f0ff);border:1px solid #dce5f5;border-radius:14px;padding:16px;text-align:center;margin-top:16px}
+.mic{width:74px;height:74px;border-radius:50%;border:0;background:linear-gradient(140deg,var(--blue),var(--purple));color:#fff;font-size:30px;box-shadow:0 6px 15px #493f9a35;cursor:pointer}
+.mic.recording{background:linear-gradient(140deg,#c53a45,#8f1f2b);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px #e7b7bd70}}
+.rec-label{font-weight:800;margin-top:9px}
+.timer{font-size:28px;font-weight:850;color:var(--navy);margin:8px}
+.actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+button.secondary{border:1px solid #d3dce9;background:#fff;color:#34445b;border-radius:9px;padding:10px 15px;font-weight:750;cursor:pointer}
+button.primary{border:0;background:linear-gradient(100deg,var(--green),#1d9d83);color:white;border-radius:10px;padding:13px 18px;font-weight:850;font-size:15px;cursor:pointer;width:100%;margin-top:14px}
+button:disabled{opacity:.5;cursor:not-allowed}
+audio{width:100%;margin-top:12px}
+.status{min-height:22px;margin-top:12px;font-size:13px;line-height:1.45;color:#536176}
+.tip{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}
+.success{background:#eaf7ef;color:#176a49;border:1px solid #bde2ce;border-radius:10px;padding:12px;font-size:14px;font-weight:700}
+.error{background:#fff0ef;color:#a12f36;border:1px solid #f0c5c2;border-radius:10px;padding:12px;font-size:13px}
+footer{text-align:center;color:#778195;font-size:11px;padding:18px}
+@media(max-width:520px){body{padding:9px}.card{padding:14px}.reading-meta{grid-template-columns:1fr}.reading-meta .full{grid-column:auto}header{padding:14px}.logo{width:52px;height:52px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="logo">💡</div>
+ <div><h1>Brain Booster</h1><p>12 Days Reading Challenge · Student Voice Recorder</p></div>
+</header>
+
+<section class="card">
+ <div class="kicker">Your reading submission</div>
+ <h2>Record your own voice</h2>
+ <div class="reading-meta">
+  <div><label for="studentName">Student name *</label><input id="studentName" required placeholder="Enter your name"></div>
+  <div><label for="day">Challenge day *</label><select id="day"></select></div>
+  <div class="full"><label for="story">Story / paragraph *</label><input id="story" required placeholder="Story title"></div>
+  <div class="full"><label for="words">Difficult words (at least 5) *</label><textarea id="words" required placeholder="Write five difficult words, separated by commas"></textarea></div>
+  <div class="full"><label for="level">How was your reading? *</label><select id="level"><option value="">Choose one</option><option>Easy</option><option>Moderate</option><option>Difficult</option></select></div>
+ </div>
+
+ <div class="record-area">
+  <button class="mic" id="micBtn" type="button" aria-label="Start recording">🎙</button>
+  <div class="rec-label" id="recLabel">Tap the microphone to start</div>
+  <div class="timer" id="timer">00:00</div>
+  <div class="actions">
+   <button class="secondary" id="stopBtn" type="button" disabled>Stop recording</button>
+   <button class="secondary" id="redoBtn" type="button" disabled>Record again</button>
+  </div>
+  <audio id="playback" controls hidden></audio>
+  <div class="tip">When Chrome asks for microphone access, choose <b>Allow</b>. After recording, listen to your voice before submitting.</div>
+ </div>
+ <button class="primary" id="sendBtn" type="button" disabled>Submit voice recording</button>
+ <div class="status" id="status" role="status">Your recording will be saved to the teacher's Google Drive and listed in Google Sheets.</div>
+</section>
+
+<section class="card">
+ <b>How it works</b>
+ <p class="tip">1. Allow microphone access. 2. Read the story aloud. 3. Stop and listen to your recording. 4. Submit it. Your teacher will receive a Google Drive link in the Reading Submissions sheet.</p>
+</section>
+<footer>Brain Booster · Stop studying... Start learning...</footer>
+</div>
+
+<!-- Hidden cross-site form target: the Apps Script response sends a postMessage back to this page. -->
+<iframe name="uploadFrame" id="uploadFrame" hidden></iframe>
+<form id="uploadForm" method="post" target="uploadFrame" enctype="application/x-www-form-urlencoded" hidden>
+ <input type="hidden" name="payload" id="payloadField">
+</form>
+
+<script>
+const GAS_WEB_APP_URL = "PASTE_YOUR_DEPLOYED_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
+const params = new URLSearchParams(location.search);
+const $ = id => document.getElementById(id);
+let mediaRecorder = null, streamRef = null, chunks = [], audioBlob = null, timerInterval = null, seconds = 0;
+
+for(let i=1;i<=12;i++){const o=document.createElement('option');o.value=String(i);o.textContent='Day '+i;$('day').appendChild(o);}
+$('studentName').value=params.get('studentName')||'';
+$('day').value=params.get('day')||'1';
+$('story').value=params.get('story')||'';
+$('words').value=params.get('difficultWords')||'';
+$('level').value=params.get('readingLevel')||'';
+
+function setStatus(msg,kind=''){ $('status').className='status '+kind; $('status').textContent=msg; }
+function formatTime(n){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
+function stopTracks(){if(streamRef){streamRef.getTracks().forEach(t=>t.stop());streamRef=null;}}
+function chooseMime(){
+ const options=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];
+ for(const type of options){if(MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(type))return type;}
+ return '';
+}
+async function startRecording(){
+ if(!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+  setStatus('Microphone needs a secure HTTPS page. Open this recorder using its GitHub Pages https:// link in Chrome or Safari.','error');return;
+ }
+ if(!window.MediaRecorder){setStatus('This browser does not support in-browser recording. Please update Chrome or use another modern browser.','error');return;}
+ try{
+  setStatus('Please choose Allow in the microphone permission prompt.');
+  streamRef=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  chunks=[];const mime=chooseMime();
+  mediaRecorder=new MediaRecorder(streamRef,mime?{mimeType:mime}:{});
+  mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+  mediaRecorder.onerror=()=>{stopTracks();setStatus('Recording error. Please try again.','error');};
+  mediaRecorder.onstop=()=>{
+   const type=mediaRecorder.mimeType||chunks[0]?.type||'audio/webm';
+   audioBlob=new Blob(chunks,{type});
+   stopTracks();
+   if(!audioBlob.size){setStatus('No audio was recorded. Please try again.','error');return;}
+   $('playback').src=URL.createObjectURL(audioBlob);$('playback').hidden=false;
+   $('recLabel').textContent='Recording ready — listen before submitting';
+   $('sendBtn').disabled=false;$('redoBtn').disabled=false;
+   setStatus('Your voice is recorded on this phone. Tap Submit voice recording to send it to your teacher.');
+  };
+  mediaRecorder.start(1000);seconds=0;$('timer').textContent='00:00';
+  timerInterval=setInterval(()=>{seconds++;$('timer').textContent=formatTime(seconds);if(seconds>=300)stopRecording();},1000);
+  $('micBtn').classList.add('recording');$('micBtn').textContent='●';
+  $('recLabel').textContent='Recording… read your story aloud';
+  $('stopBtn').disabled=false;$('redoBtn').disabled=true;$('sendBtn').disabled=true;
+  setStatus('Recording is in progress. Tap Stop recording when you finish.');
+ }catch(err){
+  let msg='Could not start microphone: '+(err.name||'unknown error')+'.';
+  if(err.name==='NotAllowedError'||err.name==='PermissionDeniedError')msg='Microphone permission is blocked. Open the browser site settings for this GitHub Pages page, set Microphone to Allow, then reload.';
+  else if(err.name==='NotFoundError')msg='No microphone was found on this device.';
+  else if(err.name==='NotReadableError')msg='The microphone may be in use by another app. Close that app and try again.';
+  setStatus(msg,'error');stopTracks();
+ }
+}
+function stopRecording(){
+ if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
+ if(mediaRecorder&&mediaRecorder.state==='recording'){mediaRecorder.stop();}
+ $('micBtn').classList.remove('recording');$('micBtn').textContent='🎙';
+ $('stopBtn').disabled=true;
+}
+$('micBtn').addEventListener('click',()=>{if(mediaRecorder&&mediaRecorder.state==='recording')stopRecording();else startRecording();});
+$('stopBtn').addEventListener('click',stopRecording);
+$('redoBtn').addEventListener('click',()=>{
+ audioBlob=null;$('playback').hidden=true;$('playback').removeAttribute('src');$('sendBtn').disabled=true;$('redoBtn').disabled=true;
+ $('recLabel').textContent='Tap the microphone to start again';$('timer').textContent='00:00';startRecording();
+});
+
+function blobToBase64(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=reject;r.readAsDataURL(blob);});}
+$('sendBtn').addEventListener('click',async()=>{
+ const name=$('studentName').value.trim(),day=$('day').value,story=$('story').value.trim(),words=$('words').value.trim(),level=$('level').value;
+ if(!name||!day||!story||!words||!level){setStatus('Please complete all student details before submitting.','error');return;}
+ if(words.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).length<5){setStatus('Please enter at least five difficult words.','error');return;}
+ if(!audioBlob){setStatus('Please record your voice first.','error');return;}
+ if(GAS_WEB_APP_URL.includes('PASTE_YOUR_')){setStatus('Setup needed: paste your deployed Apps Script Web App URL into GAS_WEB_APP_URL in recorder.html, then upload it to GitHub Pages.','error');return;}
+ if(audioBlob.size>8*1024*1024){setStatus('This recording is larger than 8 MB. Please record a shorter reading (maximum 5 minutes).','error');return;}
+ $('sendBtn').disabled=true;setStatus('Preparing your voice recording…');
+ try{
+  const payload={
+   studentName:name,day:Number(day),story:story,difficultWords:words,readingLevel:level,
+   mimeType:audioBlob.type||'audio/webm',
+   fileName:'BB_Day'+day+'_'+name.replace(/[^a-z0-9_-]/gi,'_')+'_'+Date.now()+'.'+((audioBlob.type||'').includes('mp4')?'mp4':'webm'),
+   audioBase64:await blobToBase64(audioBlob)
+  };
+  $('payloadField').value=JSON.stringify(payload);
+  $('uploadForm').action=GAS_WEB_APP_URL;
+  $('uploadForm').submit();
+  setStatus('Uploading to Google Drive… please keep this page open.');
+ }catch(err){$('sendBtn').disabled=false;setStatus('Upload preparation failed: '+err.message,'error');}
+});
+
+window.addEventListener('message',event=>{
+ const d=event.data||{};
+ if(d.type!=='BB_READING_UPLOAD_RESULT')return;
+ $('sendBtn').disabled=false;
+ if(d.success){
+  setStatus('Submitted successfully! Your teacher has received your recording.','success');
+  $('sendBtn').textContent='Recording submitted ✓';
+ }else{
+  setStatus('Upload failed: '+(d.message||'Please try again or contact your teacher.'),'error');
+ }
+});
+</script>
+</body>
+</html>
